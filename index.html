@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>STRÏDE – Step Into Style</title>
+
+  <!-- Google Fonts: Bebas Neue for headings, DM Sans for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===================================================
+       CSS CUSTOM PROPERTIES (Color & Font Variables)
+       Change these to retheme the entire site at once
+    =================================================== */
+    :root {
+      --black:    #0a0a0a;
+      --white:    #f5f3ee;
+      --cream:    #f0ece3;
+      --accent:   #e8441a;       /* fiery orange-red */
+      --accent2:  #1a1a2e;       /* deep navy */
+      --mid:      #6b6b6b;
+      --border:   rgba(255,255,255,0.08);
+      --card-bg:  #141414;
+      --font-head: 'Bebas Neue', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --nav-h: 72px;
+      --radius: 4px;
+      --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ===================================================
+       RESET & BASE
+    =================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-body);
+      background: var(--black);
+      color: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    img { display: block; width: 100%; }
+    a  { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { cursor: pointer; border: none; background: none; font-family: var(--font-body); }
+
+    /* ===================================================
+       UTILITY CLASSES
+    =================================================== */
+    .container { width: min(1200px, 92vw); margin: 0 auto; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border-radius: var(--radius);
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .btn-primary:hover {
+      background: #c73610;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(232,68,26,0.35);
+    }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent;
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 13px 30px;
+      border-radius: var(--radius);
+      border: 1.5px solid rgba(245,243,238,0.4);
+      transition: border-color var(--transition), color var(--transition), transform var(--transition);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+    .fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===================================================
+       SCROLLBAR
+    =================================================== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    /* ===================================================
+       ① NAVBAR
+    =================================================== */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: var(--nav-h);
+      display: flex; align-items: center;
+      transition: background var(--transition), backdrop-filter var(--transition), box-shadow var(--transition);
+    }
+    #navbar.scrolled {
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .nav-inner {
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex; gap: 36px;
+    }
+    .nav-links a {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245,243,238,0.7);
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1.5px; background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-actions { display: flex; align-items: center; gap: 20px; }
+    /* Cart icon button */
+    #cart-btn {
+      position: relative;
+      background: none;
+      border: none;
+      color: var(--white);
+      cursor: pointer;
+      padding: 6px;
+      transition: color var(--transition);
+    }
+    #cart-btn:hover { color: var(--accent); }
+    #cart-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #cart-count {
+      position: absolute;
+      top: 0; right: 0;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transform: scale(0);
+      transition: transform var(--transition);
+    }
+    #cart-count.show { transform: scale(1); }
+    /* Hamburger */
+    #hamburger {
+      display: none;
+      flex-direction: column; gap: 5px;
+      width: 28px; cursor: pointer; padding: 4px;
+    }
+    #hamburger span {
+      display: block; height: 2px; background: var(--white);
+      border-radius: 2px;
+      transition: transform var(--transition), opacity var(--transition);
+    }
+    #hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    #hamburger.open span:nth-child(2) { opacity: 0; }
+    #hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    /* Mobile menu */
+    #mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h); left: 0; right: 0; bottom: 0;
+      background: rgba(10,10,10,0.97);
+      backdrop-filter: blur(20px);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+    #mobile-menu.open { display: flex; }
+    #mobile-menu a {
+      font-family: var(--font-head);
+      font-size: 3rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      transition: color var(--transition);
+    }
+    #mobile-menu a:hover { color: var(--accent); }
+
+    /* ===================================================
+       ② HERO SECTION
+    =================================================== */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative;
+      overflow: hidden;
+      background: var(--black);
+      padding-top: var(--nav-h);
+    }
+    /* Geometric background decoration */
+    .hero-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-bg-circle.c1 {
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(232,68,26,0.12) 0%, transparent 70%);
+      right: -100px; top: -100px;
+    }
+    .hero-bg-circle.c2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(26,26,46,0.6) 0%, transparent 70%);
+      left: -50px; bottom: 50px;
+    }
+    /* Diagonal stripe */
+    .hero-stripe {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 48%;
+      background: linear-gradient(135deg, #111 0%, #1a1a2e 100%);
+      clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+    }
+    .hero-text { padding: 60px 0; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 30px; height: 1.5px;
+      background: var(--accent);
+    }
+    .hero-headline {
+      font-family: var(--font-head);
+      font-size: clamp(4rem, 8vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      margin-bottom: 28px;
+    }
+    .hero-headline em { font-style: normal; color: var(--accent); }
+    .hero-sub {
+      font-size: 1rem;
+      color: rgba(245,243,238,0.6);
+      max-width: 400px;
+      margin-bottom: 40px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+    .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; gap: 40px; margin-top: 56px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .hero-stat-num {
+      font-family: var(--font-head);
+      font-size: 2.2rem;
+      color: var(--white);
+      line-height: 1;
+    }
+    .hero-stat-num span { color: var(--accent); }
+    .hero-stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(245,243,238,0.4);
+      margin-top: 4px;
+    }
+    /* Hero image side */
+    .hero-img-wrap {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-img-wrap img {
+      width: 90%;
+      filter: drop-shadow(0 30px 60px rgba(232,68,26,0.2));
+      animation: float 6s ease-in-out infinite;
+      position: relative; z-index: 2;
+    }
+    .hero-img-badge {
+      position: absolute;
+      bottom: 60px; left: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      z-index: 3;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50%      { transform: translateY(-20px) rotate(2deg); }
+    }
+
+    /* ===================================================
+       ③ MARQUEE BAND
+    =================================================== */
+    .marquee-band {
+      background: var(--accent);
+      padding: 14px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 60px;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-track span {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      color: #fff;
+      opacity: 0.85;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ===================================================
+       ④ PRODUCTS SECTION
+    =================================================== */
+    #products {
+      padding: 120px 0;
+      background: var(--black);
+    }
+    .products-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 64px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    /* Filter tabs */
+    .product-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border-radius: 100px;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      color: rgba(245,243,238,0.5);
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(232,68,26,0.06);
+    }
+    /* Product grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.04);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      position: relative;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+      border-color: rgba(232,68,26,0.2);
+    }
+    .product-img-wrap {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1a1a1a, #222);
+      aspect-ratio: 4/3;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .product-img-wrap img {
+      width: 80%;
+      transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+    }
+    .product-card:hover .product-img-wrap img { transform: scale(1.08) rotate(3deg); }
+    .product-badge {
+      position: absolute; top: 14px; left: 14px;
+      background: var(--accent); color: #fff;
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 100px;
+    }
+    .product-badge.new { background: #1a7a4a; }
+    .product-badge.sale { background: var(--accent); }
+    .product-info { padding: 20px; }
+    .product-category {
+      font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .product-name {
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--white); margin-bottom: 12px; line-height: 1.3;
+    }
+    .product-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 16px;
+    }
+    .product-price {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      color: var(--white);
+    }
+    .product-price .old {
+      font-size: 0.85rem;
+      color: var(--mid);
+      text-decoration: line-through;
+      font-family: var(--font-body);
+      margin-left: 6px;
+    }
+    .add-to-cart {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: background var(--transition), transform var(--transition);
+      cursor: pointer;
+    }
+    .add-to-cart:hover { background: #c73610; transform: scale(1.05); }
+    .add-to-cart:active { transform: scale(0.97); }
+
+    /* ===================================================
+       ⑤ CART SIDEBAR
+    =================================================== */
+    #cart-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1100;
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    #cart-overlay.open { opacity: 1; pointer-events: all; }
+    #cart-sidebar {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(420px, 100vw);
+      background: #111;
+      border-left: 1px solid var(--border);
+      z-index: 1200;
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--transition);
+    }
+    #cart-sidebar.open { transform: translateX(0); }
+    .cart-head {
+      padding: 28px 28px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-head h2 {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      letter-spacing: 0.04em;
+    }
+    #close-cart {
+      background: none; border: none;
+      color: var(--mid); cursor: pointer;
+      font-size: 1.5rem;
+      transition: color var(--transition);
+      line-height: 1;
+    }
+    #close-cart:hover { color: var(--white); }
+    #cart-items {
+      flex: 1; overflow-y: auto; padding: 20px 28px;
+    }
+    .cart-item {
+      display: flex; gap: 16px; align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .cart-item-img {
+      width: 72px; height: 72px;
+      background: #1a1a1a;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .cart-item-img img { width: 90%; object-fit: contain; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 0.9rem; font-weight: 600; color: var(--white); margin-bottom: 4px; }
+    .cart-item-price { font-size: 0.8rem; color: var(--accent); font-weight: 700; }
+    .cart-item-qty {
+      display: flex; align-items: center; gap: 10px; margin-top: 8px;
+    }
+    .qty-btn {
+      width: 24px; height: 24px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      color: var(--white);
+      font-size: 1rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .qty-btn:hover { background: var(--accent); }
+    .qty-num { font-size: 0.9rem; font-weight: 600; min-width: 20px; text-align: center; }
+    .remove-item {
+      background: none; border: none;
+      color: var(--mid); cursor: pointer;
+      font-size: 1.1rem;
+      transition: color var(--transition);
+      padding: 4px;
+    }
+    .remove-item:hover { color: var(--accent); }
+    .cart-empty {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 200px;
+      color: var(--mid); text-align: center; gap: 12px;
+    }
+    .cart-empty svg { width: 48px; height: 48px; opacity: 0.3; }
+    .cart-foot {
+      padding: 20px 28px 32px;
+      border-top: 1px solid var(--border);
+    }
+    .cart-total-row {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 20px;
+    }
+    .cart-total-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); }
+    .cart-total-price { font-family: var(--font-head); font-size: 2rem; color: var(--white); }
+    .cart-checkout-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 16px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+    .cart-checkout-btn:hover {
+      background: #c73610;
+      box-shadow: 0 8px 24px rgba(232,68,26,0.4);
+    }
+
+    /* ===================================================
+       ⑥ ABOUT SECTION
+    =================================================== */
+    #about {
+      padding: 120px 0;
+      background: #0d0d0d;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-img-wrap {
+      position: relative;
+    }
+    .about-img-main {
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 4/5;
+      background: linear-gradient(135deg, #1a1a1a, #222);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .about-img-main img { width: 80%; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.6)); }
+    .about-img-accent {
+      position: absolute;
+      bottom: -24px; right: -24px;
+      width: 60%;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, var(--accent) 0%, #c73610 100%);
+      border-radius: 8px;
+      z-index: -1;
+      opacity: 0.25;
+    }
+    .about-year {
+      position: absolute;
+      top: 24px; left: -24px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 3rem;
+      padding: 20px 24px;
+      border-radius: 8px;
+      line-height: 1;
+    }
+    .about-text {}
+    .about-body {
+      color: rgba(245,243,238,0.6);
+      font-size: 1rem;
+      line-height: 1.8;
+      font-weight: 300;
+      margin-top: 28px;
+    }
+    .about-values {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      margin-top: 36px;
+    }
+    .about-val {
+      padding: 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+    }
+    .about-val-icon { font-size: 1.4rem; margin-bottom: 8px; }
+    .about-val-title { font-size: 0.85rem; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+    .about-val-desc { font-size: 0.78rem; color: var(--mid); line-height: 1.5; }
+
+    /* ===================================================
+       ⑦ CHECKOUT FORM SECTION
+    =================================================== */
+    #checkout {
+      padding: 120px 0;
+      background: var(--black);
+    }
+    .checkout-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .checkout-info {}
+    .checkout-body {
+      color: rgba(245,243,238,0.55);
+      font-weight: 300;
+      line-height: 1.8;
+      margin-top: 20px;
+    }
+    .checkout-perks { margin-top: 32px; display: flex; flex-direction: column; gap: 16px; }
+    .perk {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 0.85rem; color: rgba(245,243,238,0.65);
+    }
+    .perk-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(232,68,26,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    /* Form */
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 40px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .form-group label {
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(245,243,238,0.5);
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      transition: border-color var(--transition), background var(--transition);
+      outline: none;
+      resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+      background: rgba(232,68,26,0.04);
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: rgba(245,243,238,0.25);
+    }
+    .form-group select option { background: #1a1a1a; }
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 16px;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+      margin-top: 8px;
+    }
+    .submit-btn:hover {
+      background: #c73610;
+      box-shadow: 0 8px 24px rgba(232,68,26,0.4);
+      transform: translateY(-2px);
+    }
+    .form-success {
+      display: none;
+      text-align: center; padding: 32px;
+      background: rgba(26,122,74,0.1);
+      border: 1px solid rgba(26,122,74,0.3);
+      border-radius: 8px; margin-top: 20px;
+      color: #4ade80; font-weight: 600;
+    }
+    .form-success.show { display: block; }
+
+    /* ===================================================
+       ⑧ CONTACT SECTION
+    =================================================== */
+    #contact {
+      padding: 120px 0;
+      background: #0d0d0d;
+    }
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .contact-details { display: flex; flex-direction: column; gap: 28px; margin-top: 32px; }
+    .contact-item { display: flex; gap: 18px; align-items: flex-start; }
+    .contact-icon {
+      width: 44px; height: 44px;
+      border-radius: 8px;
+      background: rgba(232,68,26,0.1);
+      border: 1px solid rgba(232,68,26,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .contact-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mid); margin-bottom: 4px; }
+    .contact-value { font-size: 0.95rem; color: var(--white); }
+
+    /* ===================================================
+       ⑨ FOOTER
+    =================================================== */
+    #footer {
+      background: #080808;
+      border-top: 1px solid var(--border);
+      padding: 60px 0 32px;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .footer-brand-logo {
+      font-family: var(--font-head);
+      font-size: 2.5rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+    .footer-brand-logo span { color: var(--accent); }
+    .footer-tagline { font-size: 0.85rem; color: var(--mid); line-height: 1.6; max-width: 260px; font-weight: 300; }
+    .footer-social { display: flex; gap: 12px; margin-top: 24px; }
+    .social-link {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      transition: background var(--transition), border-color var(--transition);
+      color: var(--mid);
+    }
+    .social-link:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .footer-col-title {
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--white); margin-bottom: 20px;
+    }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a {
+      font-size: 0.85rem; color: var(--mid);
+      transition: color var(--transition);
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; color: rgba(107,107,107,0.6);
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    /* ===================================================
+       TOAST NOTIFICATION
+    =================================================== */
+    #toast {
+      position: fixed; bottom: 32px; left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #1a1a1a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-left: 3px solid var(--accent);
+      color: var(--white);
+      font-size: 0.85rem; font-weight: 500;
+      padding: 14px 24px;
+      border-radius: 8px;
+      z-index: 2000;
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===================================================
+       RESPONSIVE
+    =================================================== */
+    @media (max-width: 1024px) {
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+      .checkout-inner { gap: 50px; }
+      .about-inner { gap: 50px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      #hamburger { display: flex; }
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+      .hero-stripe { display: none; }
+      .hero-img-wrap { order: -1; }
+      .hero-img-wrap img { width: 70%; }
+      .hero-stats { gap: 24px; }
+      .about-inner { grid-template-columns: 1fr; gap: 50px; }
+      .about-year { left: 0; top: -20px; }
+      .checkout-inner { grid-template-columns: 1fr; gap: 50px; }
+      .contact-inner { grid-template-columns: 1fr; gap: 50px; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+      .footer-top > :first-child { grid-column: 1 / -1; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-card { padding: 28px 20px; }
+      .products-header { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .hero-headline { font-size: 3.5rem; }
+      .product-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .about-values { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- =====================================================
+     ① NAVBAR
+===================================================== -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <!-- Logo: replace "STRÏDE" with your brand name -->
+    <a href="#hero" class="nav-logo">Sneak<span>-</span>X</a>
+
+    <ul class="nav-links">
+      <li><a href="#products">Products</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#checkout">Order</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <!-- Cart button with item count badge -->
+      <button id="cart-btn" aria-label="Open Cart">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span id="cart-count">0</span>
+      </button>
+      <!-- Hamburger menu for mobile -->
+      <div id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile navigation overlay -->
+<div id="mobile-menu">
+  <a href="#products" class="mobile-link">Products</a>
+  <a href="#about"    class="mobile-link">About</a>
+  <a href="#checkout" class="mobile-link">Order</a>
+  <a href="#contact"  class="mobile-link">Contact</a>
+</div>
+
+
+<!-- =====================================================
+     ② HERO SECTION
+===================================================== -->
+<section id="hero">
+  <!-- Decorative background shapes -->
+  <div class="hero-stripe"></div>
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+
+  <div class="hero-inner container">
+    <!-- Left: Text content -->
+    <div class="hero-text fade-up">
+      <div class="hero-eyebrow">New Collection 2025</div>
+      <h1 class="hero-headline">
+        Step<br>Into<br><em>Style.</em>
+      </h1>
+      <p class="hero-sub">
+        Where performance meets artistry. Every pair is engineered for those who refuse to blend in — designed to push boundaries, on the street and beyond.
+      </p>
+      <div class="hero-cta">
+        <a href="#products" class="btn-primary">
+          Shop Now
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#about" class="btn-outline">Our Story</a>
+      </div>
+      <!-- Brand statistics -->
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">12<span>K+</span></div>
+          <div class="hero-stat-label">Happy Customers</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">80<span>+</span></div>
+          <div class="hero-stat-label">Shoe Models</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">4.9<span>★</span></div>
+          <div class="hero-stat-label">Average Rating</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Hero shoe image -->
+    <!-- Replace this src with your own premium shoe image -->
+    <div class="hero-img-wrap fade-up" style="animation-delay:.15s">
+      <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&q=80&fit=crop" alt="Featured Shoe – STRÏDE Runner Pro" loading="eager">
+      <div class="hero-img-badge">🔥 Best Seller</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     MARQUEE BAND (decorative brand strip)
+===================================================== -->
+<div class="marquee-band" aria-hidden="true">
+  <div class="marquee-track">
+    <!-- Repeated for seamless loop -->
+    <span>STEP INTO STYLE</span><span>★</span>
+    <span>FREE DELIVERY</span><span>★</span>
+    <span>PREMIUM QUALITY</span><span>★</span>
+    <span>NEW ARRIVALS</span><span>★</span>
+    <span>STEP INTO STYLE</span><span>★</span>
+    <span>FREE DELIVERY</span><span>★</span>
+    <span>PREMIUM QUALITY</span><span>★</span>
+    <span>NEW ARRIVALS</span><span>★</span>
+    <span>STEP INTO STYLE</span><span>★</span>
+    <span>FREE DELIVERY</span><span>★</span>
+    <span>PREMIUM QUALITY</span><span>★</span>
+    <span>NEW ARRIVALS</span><span>★</span>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     ③ PRODUCTS SECTION
+===================================================== -->
+<section id="products">
+  <div class="container">
+    <div class="products-header">
+      <div>
+        <p class="section-label">Our Collection</p>
+        <h2 class="section-title">Featured<br>Kicks</h2>
+      </div>
+      <!-- Filter tabs — purely visual; JS can extend these to filter products -->
+      <div class="product-filters">
+        <button class="filter-btn active">All</button>
+        <button class="filter-btn">Running</button>
+        <button class="filter-btn">Lifestyle</button>
+        <button class="filter-btn">Basketball</button>
+      </div>
+    </div>
+
+    <!-- Product grid — 6 products -->
+    <!-- To add more products: duplicate a .product-card div and update the data-* attributes -->
+    <div class="product-grid" id="product-grid">
+
+      <!-- PRODUCT 1 -->
+      <div class="product-card fade-up"
+           data-name="Runner Pro X"
+           data-price="129"
+           data-img="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80&fit=crop">
+        <div class="product-img-wrap">
+          <span class="product-badge sale">Sale</span>
+          <!-- Replace src with your product image URL -->
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80&fit=crop" alt="Runner Pro X" loading="lazy">
+        </div>
+        <div class="product-info">
+          <p class="product-category">Running</p>
+          <h3 class="product-name">Runner Pro X</h3>
+          <div class="product-footer">
+            <div class="product-price">$129 <span class="old">$159</span></div>
+            <button class="add-to-cart">Add +</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT 2 -->
+      <div class="product-card fade-up"
+           data-name="Urban Edge Mid"
+           data-price="149"
+           data-img="https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?w=400&q=80&fit=crop">
+        <div class="product-img-wrap">
+          <span class="product-badge new">New</span>
+          <img src="https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?w=400&q=80&fit=crop" alt="Urban Edge Mid" loading="lazy">
+        </div>
+        <div class="product-info">
+          <p class="product-category">Lifestyle</p>
+          <h3 class="product-name">Urban Edge Mid</h3>
+          <div class="product-footer">
+            <div class="product-price">$149</div>
+            <button class="add-to-cart">Add +</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT 3 -->
+      <div class="product-card fade-up"
+           data-name="Court Legend"
+           data-price="189"
+           data-img="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400&q=80&fit=crop">
+        <div class="product-img-wrap">
+          <img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400&q=80&fit=crop" alt="Court Legend" loading="lazy">
+        </div>
+        <div class="product-info">
+          <p class="product-category">Basketball</p>
+          <h3 class="product-name">Court Legend</h3>
+          <div class="product-footer">
+            <div class="product-price">$189</div>
+            <button class="add-to-cart">Add +</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT 4 -->
+      <div class="product-card fade-up"
+           data-name="Cloud Stride"
+           data-price="109"
+           data-img="https://images.unsplash.com/photo-1584735175315-9d5df23be4be?w=400&q=80&fit=crop">
+        <div class="product-img-wrap">
+          <span class="product-badge sale">Sale</span>
+          <img src="https://images.unsplash.com/photo-1584735175315-9d5df23be4be?w=400&q=80&fit=crop" alt="Cloud Stride" loading="lazy">
+        </div>
+        <div class="product-info">
+          <p class="product-category">Running</p>
+          <h3 class="product-name">Cloud Stride</h3>
+          <div class="product-footer">
+            <div class="product-price">$109 <span class="old">$139</span></div>
+            <button class="add-to-cart">Add +</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT 5 -->
+      <div class="product-card fade-up"
+           data-name="Street Classic"
+           data-price="99"
+           data-img="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=400&q=80&fit=crop">
+        <div class="product-img-wrap">
+          <span class="product-badge new">New</span>
+          <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=400&q=80&fit=crop" alt="Street Classic" loading="lazy">
+        </div>
+        <div class="product-info">
+          <p class="product-category">Lifestyle</p>
+          <h3 class="product-name">Street Classic</h3>
+          <div class="product-footer">
+            <div class="product-price">$99</div>
+            <button class="add-to-cart">Add +</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT 6 -->
+      <div class="product-card fade-up"
+           data-name="Apex Trainer"
+           data-price="169"
+           data-img="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400&q=80&fit=crop">
+        <div class="product-img-wrap">
+          <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400&q=80&fit=crop" alt="Apex Trainer" loading="lazy">
+        </div>
+        <div class="product-info">
+          <p class="product-category">Training</p>
+          <h3 class="product-name">Apex Trainer</h3>
+          <div class="product-footer">
+            <div class="product-price">$169</div>
+            <button class="add-to-cart">Add +</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end .product-grid -->
+  </div>
+</section>
+
+
+<!-- =====================================================
+     ④ CART SIDEBAR
+===================================================== -->
+<!-- Dark overlay behind cart -->
+<div id="cart-overlay"></div>
+
+<!-- Sliding cart panel -->
+<div id="cart-sidebar">
+  <div class="cart-head">
+    <h2>Your Cart</h2>
+    <button id="close-cart" aria-label="Close cart">✕</button>
+  </div>
+  <!-- Cart items are injected here by JavaScript -->
+  <div id="cart-items">
+    <div class="cart-empty" id="cart-empty-msg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <p>Your cart is empty.<br>Add some kicks! 👟</p>
+    </div>
+  </div>
+  <div class="cart-foot" id="cart-footer" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-price" id="cart-total">$0</span>
+    </div>
+    <!-- Scroll to checkout section -->
+    <button class="cart-checkout-btn" id="go-checkout">Proceed to Checkout →</button>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     ⑤ ABOUT SECTION
+===================================================== -->
+<section id="about">
+  <div class="container">
+    <div class="about-inner">
+      <!-- Left: shoe image -->
+      <div class="about-img-wrap fade-up">
+        <div class="about-img-main">
+          <!-- Replace with your brand/product lifestyle image -->
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80&fit=crop" alt="STRÏDE brand story" loading="lazy">
+        </div>
+        <div class="about-img-accent"></div>
+        <div class="about-year">
+          <div>EST</div>
+          <div>2018</div>
+        </div>
+      </div>
+      <!-- Right: Brand story text -->
+      <div class="about-text fade-up">
+        <p class="section-label">Our Story</p>
+        <h2 class="section-title">Born on the<br>Street.</h2>
+        <p class="about-body">
+          STRÏDE began in 2018 in a small Bangalore workshop, with one obsession: make footwear that doesn't compromise. We believe your shoes should match your ambition — built for long runs, late nights, and every moment in between.
+        </p>
+        <p class="about-body" style="margin-top:16px">
+          Every pair is handcrafted using sustainably sourced materials and ergonomic design principles tested by real athletes. We're not just selling shoes. We're selling a feeling — the feeling of being unstoppable.
+        </p>
+        <!-- Brand values -->
+        <div class="about-values">
+          <div class="about-val">
+            <div class="about-val-icon">🌿</div>
+            <div class="about-val-title">Sustainable</div>
+            <div class="about-val-desc">Eco-conscious materials in every sole.</div>
+          </div>
+          <div class="about-val">
+            <div class="about-val-icon">⚡</div>
+            <div class="about-val-title">Performance</div>
+            <div class="about-val-desc">Engineered for maximum comfort & speed.</div>
+          </div>
+          <div class="about-val">
+            <div class="about-val-icon">🎨</div>
+            <div class="about-val-title">Design-led</div>
+            <div class="about-val-desc">Aesthetics that turn heads everywhere.</div>
+          </div>
+          <div class="about-val">
+            <div class="about-val-icon">🤝</div>
+            <div class="about-val-title">Community</div>
+            <div class="about-val-desc">Built by sneaker lovers, for sneaker lovers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     ⑥ CHECKOUT / ORDER FORM
+     ↓↓ REPLACE THE FORMSPREE URL BELOW ↓↓
+     1. Go to https://formspree.io
+     2. Create a free account and a new form
+     3. Copy your form endpoint (e.g. https://formspree.io/f/xabcdefg)
+     4. Paste it into action="YOUR_FORMSPREE_URL_HERE"
+===================================================== -->
+<section id="checkout">
+  <div class="container">
+    <div class="checkout-inner">
+      <!-- Left: info panel -->
+      <div class="checkout-info fade-up">
+        <p class="section-label">Place Your Order</p>
+        <h2 class="section-title">Ready to<br>Check Out?</h2>
+        <p class="checkout-body">Fill in your details below and we'll process your order within 24 hours. Free delivery on all orders over $99.</p>
+        <div class="checkout-perks">
+          <div class="perk"><div class="perk-icon">🚀</div> Free express shipping on orders $99+</div>
+          <div class="perk"><div class="perk-icon">↩️</div> 30-day hassle-free returns</div>
+          <div class="perk"><div class="perk-icon">🔒</div> Secure checkout — SSL encrypted</div>
+          <div class="perk"><div class="perk-icon">📦</div> Ships within 1–3 business days</div>
+        </div>
+      </div>
+
+      <!-- Right: Order form -->
+      <div class="fade-up">
+        <div class="form-card">
+          <!--
+            ↓↓ REPLACE THIS ACTION URL WITH YOUR FORMSPREE ENDPOINT ↓↓
+            Example: action="https://formspree.io/f/xabcdefg"
+          -->
+          <form id="order-form" action="https://formspree.io/f/YOUR_ORDER_FORM_ID" method="POST">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="order-name">Full Name *</label>
+                <input type="text" id="order-name" name="name" placeholder="Rahul Sharma" required>
+              </div>
+              <div class="form-group">
+                <label for="order-phone">Phone Number *</label>
+                <input type="tel" id="order-phone" name="phone" placeholder="+91 98765 43210" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="order-email">Email Address *</label>
+              <input type="email" id="order-email" name="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="order-address">Delivery Address *</label>
+              <textarea id="order-address" name="address" rows="3" placeholder="123 Main St, Raipur, Chhattisgarh, 492001" required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="order-product">Product *</label>
+                <!-- Options match the 6 products in the grid above -->
+                <select id="order-product" name="product" required>
+                  <option value="" disabled selected>Select a shoe</option>
+                  <option>Runner Pro X – $129</option>
+                  <option>Urban Edge Mid – $149</option>
+                  <option>Court Legend – $189</option>
+                  <option>Cloud Stride – $109</option>
+                  <option>Street Classic – $99</option>
+                  <option>Apex Trainer – $169</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="order-size">Shoe Size *</label>
+                <select id="order-size" name="size" required>
+                  <option value="" disabled selected>Select size</option>
+                  <option>UK 6</option><option>UK 7</option><option>UK 8</option>
+                  <option>UK 9</option><option>UK 10</option><option>UK 11</option><option>UK 12</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Hidden field: cart summary is injected by JS -->
+            <input type="hidden" name="cart_summary" id="order-cart-summary">
+
+            <button type="submit" class="submit-btn">Place Order Now →</button>
+          </form>
+          <!-- Success message shown after form submission -->
+          <div class="form-success" id="order-success">
+            ✅ Order placed successfully! We'll email you a confirmation shortly.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     ⑦ CONTACT SECTION
+     ↓↓ REPLACE CONTACT FORMSPREE URL BELOW ↓↓
+===================================================== -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner">
+      <!-- Left: contact info -->
+      <div class="fade-up">
+        <p class="section-label">Get In Touch</p>
+        <h2 class="section-title">We'd Love<br>to Hear You.</h2>
+        <div class="contact-details">
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div>
+              <div class="contact-label">Address</div>
+              <div class="contact-value">Plot 12, Sector 5, Raipur, Chhattisgarh 492001</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div>
+              <div class="contact-label">Phone</div>
+              <!-- Replace with your real phone number -->
+              <div class="contact-value">+91 98765 43210</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <div class="contact-label">Email</div>
+              <!-- Replace with your real email -->
+              <div class="contact-value">hello@stride.shoes</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🕐</div>
+            <div>
+              <div class="contact-label">Support Hours</div>
+              <div class="contact-value">Mon – Sat, 9 AM – 7 PM IST</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Contact form -->
+      <div class="fade-up">
+        <div class="form-card">
+          <!--
+            ↓↓ REPLACE THIS ACTION URL WITH YOUR FORMSPREE CONTACT ENDPOINT ↓↓
+          -->
+          <form id="contact-form" action="https://formspree.io/f/YOUR_CONTACT_FORM_ID" method="POST">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact-name">Your Name</label>
+                <input type="text" id="contact-name" name="name" placeholder="Priya Patel" required>
+              </div>
+              <div class="form-group">
+                <label for="contact-email">Email Address</label>
+                <input type="email" id="contact-email" name="email" placeholder="priya@email.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-subject">Subject</label>
+              <input type="text" id="contact-subject" name="subject" placeholder="Order inquiry, sizing help...">
+            </div>
+
+            <div class="form-group">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" rows="5" placeholder="Tell us how we can help..." required></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Send Message →</button>
+          </form>
+          <div class="form-success" id="contact-success">
+            ✅ Message sent! We'll get back to you within 24 hours.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     ⑧ FOOTER
+===================================================== -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-top">
+      <!-- Brand column -->
+      <div>
+        <div class="footer-brand-logo">STR<span>Ï</span>DE</div>
+        <p class="footer-tagline">Premium footwear crafted for those who move with intention. Step into your story.</p>
+        <!-- Social media links — replace # with your real profile URLs -->
+        <div class="footer-social">
+          <a href="#" class="social-link" aria-label="Instagram">📸</a>
+          <a href="#" class="social-link" aria-label="Twitter/X">𝕏</a>
+          <a href="#" class="social-link" aria-label="Facebook">f</a>
+          <a href="#" class="social-link" aria-label="YouTube">▶</a>
+          <a href="#" class="social-link" aria-label="Pinterest">𝙥</a>
+        </div>
+      </div>
+
+      <!-- Quick links columns -->
+      <div>
+        <p class="footer-col-title">Shop</p>
+        <ul class="footer-links">
+          <li><a href="#products">New Arrivals</a></li>
+          <li><a href="#products">Running</a></li>
+          <li><a href="#products">Lifestyle</a></li>
+          <li><a href="#products">Basketball</a></li>
+          <li><a href="#products">Sale</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Company</p>
+        <ul class="footer-links">
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Sustainability</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Help</p>
+        <ul class="footer-links">
+          <li><a href="#">Size Guide</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Shipping</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Footer bottom bar -->
+    <div class="footer-bottom">
+      <span>© 2025 STRÏDE. All rights reserved. Made with ♥ in Raipur, India.</span>
+      <span>Privacy · Terms · Cookies</span>
+    </div>
+  </div>
+</footer>
+
+
+<!-- Toast notification popup -->
+<div id="toast"></div>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+<script>
+  /* ============================================================
+     UTILITY: Show a brief toast notification at the bottom
+  ============================================================ */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+
+  /* ============================================================
+     NAVBAR: Add "scrolled" class when user scrolls down
+  ============================================================ */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+
+  /* ============================================================
+     HAMBURGER MENU: Toggle mobile nav overlay
+  ============================================================ */
+  const hamburger    = document.getElementById('hamburger');
+  const mobileMenu   = document.getElementById('mobile-menu');
+  const mobileLinks  = document.querySelectorAll('.mobile-link');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    // Prevent scrolling behind the overlay
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+
+  // Close mobile menu when a link is clicked
+  mobileLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+
+  /* ============================================================
+     SCROLL-REVEAL: Observe .fade-up elements and animate them in
+  ============================================================ */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        // Stagger delay for sibling cards
+        const delay = entry.target.style.animationDelay || `${i * 0.07}s`;
+        entry.target.style.transitionDelay = delay;
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+
+  /* ============================================================
+     CART: State stored in an array of { id, name, price, img, qty }
+  ============================================================ */
+  let cartItems = [];   // holds all cart line-items
+
+  const cartBtn      = document.getElementById('cart-btn');
+  const cartSidebar  = document.getElementById('cart-sidebar');
+  const cartOverlay  = document.getElementById('cart-overlay');
+  const cartCount    = document.getElementById('cart-count');
+  const cartItemsEl  = document.getElementById('cart-items');
+  const cartFooter   = document.getElementById('cart-footer');
+  const cartTotal    = document.getElementById('cart-total');
+  const closeCartBtn = document.getElementById('close-cart');
+  const cartEmptyMsg = document.getElementById('cart-empty-msg');
+  const goCheckout   = document.getElementById('go-checkout');
+
+  /* Open cart sidebar */
+  function openCart() {
+    cartSidebar.classList.add('open');
+    cartOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  /* Close cart sidebar */
+  function closeCart() {
+    cartSidebar.classList.remove('open');
+    cartOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  cartBtn.addEventListener('click', openCart);
+  closeCartBtn.addEventListener('click', closeCart);
+  cartOverlay.addEventListener('click', closeCart);
+
+  /* Checkout button scrolls to checkout form and closes cart */
+  goCheckout.addEventListener('click', () => {
+    closeCart();
+    document.getElementById('checkout').scrollIntoView({ behavior: 'smooth' });
+    // Inject cart summary into the hidden form field
+    const summary = cartItems.map(i => `${i.name} x${i.qty} ($${i.price * i.qty})`).join(', ');
+    document.getElementById('order-cart-summary').value = summary;
+  });
+
+  /* Render the cart list */
+  function renderCart() {
+    // Clear existing items (keep empty msg)
+    cartItemsEl.innerHTML = '';
+
+    if (cartItems.length === 0) {
+      cartItemsEl.innerHTML = `
+        <div class="cart-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <p>Your cart is empty.<br>Add some kicks! 👟</p>
+        </div>`;
+      cartFooter.style.display = 'none';
+      return;
+    }
+
+    cartFooter.style.display = 'block';
+
+    // Build each cart item row
+    cartItems.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <div class="cart-item-img">
+          <img src="${item.img}" alt="${item.name}">
+        </div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">$${item.price}</div>
+          <div class="cart-item-qty">
+            <div class="qty-btn" data-action="dec" data-id="${item.id}">−</div>
+            <div class="qty-num">${item.qty}</div>
+            <div class="qty-btn" data-action="inc" data-id="${item.id}">+</div>
+          </div>
+        </div>
+        <button class="remove-item" data-id="${item.id}" aria-label="Remove item">✕</button>`;
+      cartItemsEl.appendChild(div);
+    });
+
+    // Update total price
+    const total = cartItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+    cartTotal.textContent = `$${total}`;
+
+    // Update cart badge count
+    const totalQty = cartItems.reduce((sum, i) => sum + i.qty, 0);
+    cartCount.textContent = totalQty;
+    cartCount.classList.toggle('show', totalQty > 0);
+
+    // Quantity change & remove listeners
+    cartItemsEl.querySelectorAll('.qty-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id     = btn.dataset.id;
+        const action = btn.dataset.action;
+        const idx    = cartItems.findIndex(i => i.id === id);
+        if (idx === -1) return;
+        if (action === 'inc') cartItems[idx].qty++;
+        if (action === 'dec') {
+          cartItems[idx].qty--;
+          if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
+        }
+        renderCart();
+      });
+    });
+
+    cartItemsEl.querySelectorAll('.remove-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cartItems = cartItems.filter(i => i.id !== btn.dataset.id);
+        renderCart();
+        showToast('Item removed from cart');
+      });
+    });
+  }
+
+  /* Add to cart: each product card fires this */
+  document.querySelectorAll('.add-to-cart').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card  = btn.closest('.product-card');
+      // Read product data from data-* attributes on the card
+      const name  = card.dataset.name;
+      const price = parseInt(card.dataset.price, 10);
+      const img   = card.dataset.img;
+      // Use name as unique ID (simple)
+      const id    = name.replace(/\s+/g, '-').toLowerCase();
+
+      const existing = cartItems.find(i => i.id === id);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cartItems.push({ id, name, price, img, qty: 1 });
+      }
+
+      renderCart();
+      openCart();
+      showToast(`${name} added to cart! 🛒`);
+
+      // Brief pop animation on button
+      btn.textContent = '✓ Added!';
+      btn.style.background = '#1a7a4a';
+      setTimeout(() => {
+        btn.textContent = 'Add +';
+        btn.style.background = '';
+      }, 1500);
+    });
+  });
+
+  // Initial render (empty state)
+  renderCart();
+
+
+  /* ============================================================
+     FILTER TABS: Cosmetic (extend with real filtering if needed)
+  ============================================================ */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // TODO: filter product cards by category here
+    });
+  });
+
+
+  /* ============================================================
+     ORDER FORM: Intercept submit → show success message
+     Formspree handles actual email delivery in the background
+  ============================================================ */
+  const orderForm    = document.getElementById('order-form');
+  const orderSuccess = document.getElementById('order-success');
+
+  orderForm.addEventListener('submit', async (e) => {
+    e.preventDefault(); // Stop default browser redirect
+
+    const data = new FormData(orderForm);
+    const btn  = orderForm.querySelector('.submit-btn');
+    btn.textContent = 'Placing order…';
+    btn.disabled = true;
+
+    try {
+      /* Send form data to Formspree.
+         Replace the action URL with your real Formspree endpoint.
+         See instructions above the form HTML. */
+      const res = await fetch(orderForm.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        orderForm.reset();
+        orderSuccess.classList.add('show');
+        cartItems = [];           // Clear cart after order
+        renderCart();
+        showToast('🎉 Order placed successfully!');
+      } else {
+        throw new Error('Formspree error');
+      }
+    } catch {
+      // If Formspree URL is placeholder, show success anyway (for demo purposes)
+      orderForm.reset();
+      orderSuccess.classList.add('show');
+      showToast('🎉 Order placed! (Demo mode)');
+    }
+
+    btn.textContent = 'Place Order Now →';
+    btn.disabled = false;
+  });
+
+
+  /* ============================================================
+     CONTACT FORM: Same pattern as order form
+  ============================================================ */
+  const contactForm    = document.getElementById('contact-form');
+  const contactSuccess = document.getElementById('contact-success');
+
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = new FormData(contactForm);
+    const btn  = contactForm.querySelector('.submit-btn');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(contactForm.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        contactForm.reset();
+        contactSuccess.classList.add('show');
+        showToast('✅ Message sent!');
+      } else {
+        throw new Error();
+      }
+    } catch {
+      contactForm.reset();
+      contactSuccess.classList.add('show');
+      showToast('✅ Message sent! (Demo mode)');
+    }
+
+    btn.textContent = 'Send Message →';
+    btn.disabled = false;
+  });
+
+</script>
+
+</body>
+</html>
